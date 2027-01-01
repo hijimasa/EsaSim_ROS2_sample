@@ -49,4 +49,6 @@ elif [ ! -f config/worker.json ]; then
 fi
 
 echo "The worker runs until Ctrl+C."
-exec ./esasim-worker run
+# Without the terminal as its input: a program a block starts (ffmpeg of the Render block)
+# would otherwise try to read the terminal from the background, and be stopped for it.
+exec ./esasim-worker run < /dev/null
