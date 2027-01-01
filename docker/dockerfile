@@ -1,0 +1,66 @@
+# ROS 2 Jazzy (Ubuntu 24.04): the combination esasim_ros2_sim is checked on.
+FROM ros:jazzy-ros-base-noble
+
+# Arguments
+ARG USER=esasim
+ARG GROUP=esasim
+ARG UID=1000
+ARG GID=${UID}
+ARG SHELL=/bin/bash
+
+# Install packages.
+# libegl-dev / libjpeg-dev, the X11 headers and libpng-dev: the cameras and the window of
+# mujoco_ros2_sim. gps-msgs / nmea-msgs: its GNSS receiver.
+# rosbag2 with mcap: the Record setting of the ROS 2 simulation block.
+# ninja, pkg-config, JsonCpp, libcurl, python3-venv, Vulkan and pciutils: what the EsaSim
+# worker needs to be built and to run (its scripts/setup.sh).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    sudo wget curl zip unzip tar git vim \
+    build-essential cmake python3-pip python3-pytest \
+    dbus-x11 libglvnd0 libgl1 libglx0 libegl1 libxext6 libx11-6 \
+    libegl-dev libgl-dev libjpeg-dev libpng-dev \
+    libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+    ros-${ROS_DISTRO}-desktop \
+    ros-${ROS_DISTRO}-ament-cmake ros-${ROS_DISTRO}-angles ros-${ROS_DISTRO}-controller-manager \
+    ros-${ROS_DISTRO}-pluginlib ros-${ROS_DISTRO}-urdf ros-${ROS_DISTRO}-tinyxml2-vendor \
+    ros-${ROS_DISTRO}-xacro ros-${ROS_DISTRO}-realtime-tools ros-${ROS_DISTRO}-control-toolbox \
+    ros-${ROS_DISTRO}-ros2-control ros-${ROS_DISTRO}-ros2-controllers ros-${ROS_DISTRO}-ros-testing \
+    ros-${ROS_DISTRO}-joint-state-publisher ros-${ROS_DISTRO}-robot-state-publisher \
+    ros-${ROS_DISTRO}-image-transport-plugins \
+    ros-${ROS_DISTRO}-gps-msgs ros-${ROS_DISTRO}-nmea-msgs \
+    ros-${ROS_DISTRO}-ros2bag ros-${ROS_DISTRO}-rosbag2-storage-mcap \
+    ninja-build pkg-config libjsoncpp-dev libcurl4-openssl-dev python3-venv \
+    libvulkan1 mesa-vulkan-drivers pciutils \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
+
+# Env vars for the nvidia-container-runtime.
+ENV NVIDIA_VISIBLE_DEVICES=all
+ENV NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute
+
+# Setup users and groups.
+# 24.04 ships a pre-created uid/gid 1000 (ubuntu), which collides with the host
+# user on most desktops; drop it before creating ours.
+RUN if getent passwd ${UID} >/dev/null && [ "$(getent passwd ${UID} | cut -d: -f1)" != "${USER}" ]; then \
+      userdel -r "$(getent passwd ${UID} | cut -d: -f1)" 2>/dev/null || true; \
+    fi \
+  && if getent group ${GID} >/dev/null && [ "$(getent group ${GID} | cut -d: -f1)" != "${GROUP}" ]; then \
+      groupdel "$(getent group ${GID} | cut -d: -f1)" 2>/dev/null || true; \
+    fi \
+  && groupadd --gid ${GID} ${GROUP} \
+  && useradd --gid ${GID} --uid ${UID} -ms ${SHELL} ${USER} \
+  && mkdir -p /etc/sudoers.d \
+  && echo "${USER} ALL=(ALL) NOPASSWD: ALL" > "/etc/sudoers.d/${USER}" \
+  && chmod 0440 "/etc/sudoers.d/${USER}"
+
+# Switch user to ${USER}
+USER ${USER}
+
+# The workspace is ~/ros2_ws: the default of the blocks' "Setup file" setting is
+# ~/ros2_ws/install/setup.bash. The EsaSim worker goes into ~/esasim.
+WORKDIR /home/${USER}/ros2_ws
+
+RUN echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> ~/.bashrc
+RUN echo "[ -f /home/${USER}/ros2_ws/install/setup.bash ] && source /home/${USER}/ros2_ws/install/setup.bash" >> ~/.bashrc
+
+ENTRYPOINT ["/bin/bash"]

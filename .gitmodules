@@ -1,0 +1,12 @@
+[submodule "ros2_ws/src/simulation_interfaces"]
+	path = ros2_ws/src/simulation_interfaces
+	url = https://github.com/ros-simulation/simulation_interfaces.git
+[submodule "ros2_ws/src/simulation_ros2_utils"]
+	path = ros2_ws/src/simulation_ros2_utils
+	url = https://github.com/REACT-ROBOT/simulation_ros2_utils
+[submodule "ros2_ws/src/mujoco_ros2_sim"]
+	path = ros2_ws/src/mujoco_ros2_sim
+	url = https://github.com/hijimasa/mujoco_ros2_sim
+[submodule "ros2_ws/src/esasim_ros2_sim"]
+	path = ros2_ws/src/esasim_ros2_sim
+	url = https://github.com/hijimasa/esasim_ros2_sim
