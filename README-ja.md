@@ -58,14 +58,14 @@ Docker を使わない場合、`ros2_ws` は ROS 2 Jazzy のホストでその�
 
 ## EsaSim につなぐ
 1. **コンテナの中でワーカーを起動する。** EsaSim のダッシュボードの Computing > My computing > Add a machine で、
-   ワーカーのプログラムとペアリングコードが手に入ります。プログラムはコンテナの `~/esasim` に置きます
-   （このリポジトリの `worker/` フォルダなので、コンテナを消しても残ります）。コンテナにはサービスがないので、
-   `service install` の代わりに、一度ペアリングしてから端末で動かします。
+   ペアリングコードが手に入ります。コンテナの中で次を実行します。
 ```
-cd ~/esasim
-./esasim-worker pair <CODE>
-./esasim-worker run
+./scripts/start_worker.sh <CODE>
 ```
+   初回は、ワーカーのプログラムを `~/esasim` にダウンロードしてペアリングします
+   （`~/esasim` はこのリポジトリの `worker/` フォルダなので、コンテナを消しても残ります）。
+   そのあと、Ctrl+C で止めるまでワーカーを動かします。2 回目以降はコードなしで起動します。
+   ダッシュボードに表示されるインストール用の 1 行は使いません。systemd のサービスを作るもので、コンテナにはサービスがないためです。
 
 2. **ブロックをワークスペースに追加する。** ブロックは `ros2_ws/src/esasim_ros2_sim/blocks/` にあります。
    フォルダ 1 つがブロック 1 つで、定義（`block.json`）とコードが入っています。手順は
@@ -107,6 +107,7 @@ EsaSim からフローを実行します。コンテナの中のワーカーが�
 | `ros2_ws/src/simulation_interfaces` | simulation_interfaces 2.1.0（サブモジュール） |
 | `ros2_ws/src/simulation_ros2_utils` | シミュレータが使う（サブモジュール） |
 | `ros2_ws/scripts/check_example.sh` | EsaSim なしでビルドを確かめる |
+| `ros2_ws/scripts/start_worker.sh` | コンテナの中で EsaSim のワーカーを取得・ペアリング・実行する |
 | `docker/` | イメージと、そのビルド・起動のスクリプト |
 | `worker/` | EsaSim のワーカーとペアリングの情報（リポジトリには入りません） |
 

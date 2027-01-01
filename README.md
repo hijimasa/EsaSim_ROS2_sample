@@ -61,15 +61,14 @@ the blocks' "Setup file" setting to where it is.
 
 ## Connecting to EsaSim
 1. **Start a worker in the container.** In the EsaSim dashboard, Computing > My computing >
-   Add a machine gives the worker program and a pairing code. Put the program in `~/esasim`
-   of the container (the `worker/` folder of this repository, so it stays when the container
-   is removed). A container has no services, so instead of `service install`, pair it once
-   and run it in a terminal:
+   Add a machine gives a pairing code. In the container:
 ```
-cd ~/esasim
-./esasim-worker pair <CODE>
-./esasim-worker run
+./scripts/start_worker.sh <CODE>
 ```
+   The first time, this downloads the worker program into `~/esasim` (the `worker/` folder of
+   this repository, so it stays when the container is removed) and pairs it. It then runs
+   the worker until Ctrl+C. Afterwards, start it without the code. Do not use the install
+   line the dashboard shows: it sets up a systemd service, which a container does not have.
 
 2. **Add the blocks to your workspace.** They are in
    `ros2_ws/src/esasim_ros2_sim/blocks/`: one folder per block, with its definition
@@ -113,6 +112,7 @@ does are described in the
 | `ros2_ws/src/simulation_interfaces` | simulation_interfaces 2.1.0 (submodule) |
 | `ros2_ws/src/simulation_ros2_utils` | Needed by the simulator (submodule) |
 | `ros2_ws/scripts/check_example.sh` | Checks the build without EsaSim |
+| `ros2_ws/scripts/start_worker.sh` | Gets, pairs and runs the EsaSim worker in the container |
 | `docker/` | The image and the scripts that build and run it |
 | `worker/` | The EsaSim worker and its pairing (not in the repository) |
 
